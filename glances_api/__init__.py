@@ -42,6 +42,13 @@ async def _read_body(response: httpx.Response, url: str) -> bytes:
     if declared_size > MAX_RESPONSE_SIZE:
         raise exceptions.GlancesApiConnectionError(too_large)
 
+    # A transport, such as httpx.MockTransport, may return a body it has
+    # already read, which can not be streamed again
+    if response.is_stream_consumed:
+        if len(response.content) > MAX_RESPONSE_SIZE:
+            raise exceptions.GlancesApiConnectionError(too_large)
+        return response.content
+
     body = bytearray()
     async for chunk in response.aiter_raw():
         if len(body) + len(chunk) > MAX_RESPONSE_SIZE:
