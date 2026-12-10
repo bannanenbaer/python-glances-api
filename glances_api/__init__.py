@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from datetime import timedelta
 from typing import Any
 
 import httpx
@@ -12,6 +13,11 @@ import httpx
 from . import exceptions
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _round_rate(rate: float | None) -> int | None:
+    """Round a rate per second, which Glances v5 sets to None on its first sample."""
+    return None if rate is None else round(rate)
 
 
 class Glances:
@@ -83,6 +89,8 @@ class Glances:
             _LOGGER.debug(response.json())
             if endpoint == "all":
                 self.data = response.json()
+                if self.version >= 5:
+                    self.data = self._unwrap_collections(self.data)
             elif endpoint == "pluginslist":
                 self.plugins = response.json()
         except TypeError as err:
@@ -90,6 +98,34 @@ class Glances:
             raise exceptions.GlancesApiConnectionError(
                 "Unable to get the data from Glances"
             ) from err
+
+    @staticmethod
+    def _unwrap_collections(data: dict[str, Any]) -> dict[str, Any]:
+        """Return the list plugins of the Glances v5 API as Glances v4 does.
+
+        Glances v5 wraps each list plugin (fs, sensors, network, ...) in
+        {"data": [...], "_key": ..., "_levels": ..., "time_since_update": ...}.
+        """
+        return {
+            plugin: value["data"]
+            if isinstance(value, dict) and isinstance(value.get("data"), list)
+            else value
+            for plugin, value in data.items()
+        }
+
+    def _container_cpu(self, container: dict[str, Any]) -> float:
+        """Return the CPU usage of a container."""
+        if self.version >= 5:
+            # Glances v5 flattens the "cpu" dict into "cpu_percent"
+            return container.get("cpu_percent") or 0.0
+        return container["cpu"].get("total", 0)
+
+    def _container_memory(self, container: dict[str, Any]) -> float:
+        """Return the memory usage of a container."""
+        if self.version >= 5:
+            # Glances v5 flattens the "memory" dict into "memory_usage"
+            return container.get("memory_usage") or 0.0
+        return container["memory"].get("usage", 0)
 
     async def get_metrics(self, element: str) -> None:
         """Get all the metrics for a monitored element."""
@@ -166,15 +202,25 @@ class Glances:
                         rx = round(rx_bytes / time_since_update)
                     if (tx_bytes := network.get("tx")) is not None:
                         tx = round(tx_bytes / time_since_update)
-                else:
+                    speed = network["speed"]
+                elif self.version == 4:
                     # New network sensors in Glances v4
                     rx = network.get("bytes_recv_rate_per_sec")
                     tx = network.get("bytes_sent_rate_per_sec")
+                    speed = network["speed"]
+                else:
+                    # Glances v5 replaces the counters with their rate per second
+                    rx = _round_rate(network.get("bytes_recv"))
+                    tx = _round_rate(network.get("bytes_sent"))
+                    # Link speed in bytes/s (Mbit/s * 10**6 / 8), converted to
+                    # the unit of Glances v4 "speed" (Mbit/s * 1024**2)
+                    speed_bytes = network.get("bytes_speed_rate_per_sec") or 0
+                    speed = speed_bytes * 8 / 10**6 * 1024**2
                 sensor_data["network"][network["interface_name"]] = {
                     "is_up": network.get("is_up"),
                     "rx": rx,
                     "tx": tx,
-                    "speed": round(network["speed"] / 1024**3, 1),
+                    "speed": round(speed / 1024**3, 1),
                 }
         containers_data = None
         if self.version <= 3:
@@ -183,7 +229,7 @@ class Glances:
             data = self.data.get("dockers") or self.data.get("containers")
             containers_data = data.get("containers") if data else None
         else:
-            # Glances v4 provides a list of containers
+            # Glances v4 and v5 provide a list of containers
             containers_data = self.data.get("containers")
         if containers_data:
             sensor_data["containers"] = {}
@@ -200,17 +246,17 @@ class Glances:
             sensor_data["docker"] = {"docker_active": len(active_containers)}
             cpu_use = 0.0
             for container in active_containers:
-                cpu_use += container["cpu"].get("total", 0)
+                cpu_use += self._container_cpu(container)
             sensor_data["docker"]["docker_cpu_use"] = round(cpu_use, 1)
             mem_use = 0.0
             for container in active_containers:
-                mem_use += container["memory"].get("usage", 0)
+                mem_use += self._container_memory(container)
             sensor_data["docker"]["docker_memory_use"] = round(mem_use / 1024**2, 1)
             for container in active_containers:
                 sensor_data["containers"][container["name"]] = {
-                    "container_cpu_use": round(container["cpu"].get("total", 0), 1),
+                    "container_cpu_use": round(self._container_cpu(container), 1),
                     "container_memory_use": round(
-                        container["memory"].get("usage", 0) / 1024**2, 1
+                        self._container_memory(container) / 1024**2, 1
                     ),
                 }
             container_list = []
@@ -222,8 +268,8 @@ class Glances:
                     uptime_txt = container.get("uptime")
                 container_dict = {
                     "n" : container["name"],
-                    "c": round(container["cpu"].get("total", 0), 1),
-                    "m": round(container["memory"].get("usage", 0) / 1024**2, 1),
+                    "c": round(self._container_cpu(container), 1),
+                    "m": round(self._container_memory(container) / 1024**2, 1),
                     "u": uptime_txt,
                     "s": container.get("status"),
                     "i": (container.get("id") or "")[:8],
@@ -233,9 +279,20 @@ class Glances:
             sensor_data["containerslist"] = json.dumps(container_list)
             
         if data := self.data.get("raid"):
+            if self.version >= 5:
+                # Glances v5 provides a list of arrays, Glances v4 a dict by name
+                data = {
+                    array["name"]: {k: v for k, v in array.items() if k != "name"}
+                    for array in data
+                }
             sensor_data["raid"] = data
         if data := self.data.get("uptime"):
-            sensor_data["uptime"] = data
+            if self.version >= 5:
+                # Glances v5 provides seconds, Glances v4 the str() of a timedelta
+                if (seconds := data.get("seconds")) is not None:
+                    sensor_data["uptime"] = str(timedelta(seconds=int(seconds)))
+            else:
+                sensor_data["uptime"] = data
         if data := self.data.get("gpu"):
             sensor_data["gpu"] = {}
             for sensor in data:
@@ -249,9 +306,13 @@ class Glances:
             sensor_data["diskio"] = {}
             for disk in data:
                 read = write = None
+                if self.version >= 5:
+                    # Glances v5 replaces the counters with their rate per second
+                    read = _round_rate(disk.get("read_bytes"))
+                    write = _round_rate(disk.get("write_bytes"))
                 # Glances v4 omits "time_since_update" on the first sample after
                 # the server starts, as there is no previous sample to compare to
-                if time_since_update := disk.get("time_since_update"):
+                elif time_since_update := disk.get("time_since_update"):
                     read = round(disk["read_bytes"] / time_since_update)
                     write = round(disk["write_bytes"] / time_since_update)
                 sensor_data["diskio"][disk["disk_name"]] = {

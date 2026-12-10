@@ -1,0 +1,1060 @@
+{
+  "amps": {
+    "data": [
+      {
+        "name": "Sleepers",
+        "result": "2 sleeping processes",
+        "result_float": null,
+        "refresh": 3.0,
+        "timer": 7.081031799316406e-05,
+        "count": 4,
+        "countmin": 1.0,
+        "countmax": null,
+        "regex": true
+      }
+    ],
+    "time_since_update": 3.2840167559999713,
+    "_levels": {
+      "Sleepers": {
+        "count": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "_key": "name"
+  },
+  "containers": {
+    "data": [
+      {
+        "engine": "docker",
+        "engine_url": null,
+        "name": "gl-busy",
+        "id": "13b578a053c4b655d36bdc4648c74e4e5fcb206bf043b7310a6a1ab6e0c26e26",
+        "image": [
+          "busybox:latest"
+        ],
+        "status": "running",
+        "created": "2026-12-10T00:44:43.447830995Z",
+        "command": "sh -c while :; do :; done",
+        "io_rx": null,
+        "io_wx": null,
+        "cpu_percent": 95.70755398568019,
+        "memory_percent": 0.008207190275693605,
+        "network_rx": 0,
+        "network_tx": 0,
+        "ports": "",
+        "started_at": 1796863483,
+        "cpu_limit": 4.0,
+        "memory_usage": 1478656,
+        "memory_inactive_file": 94208,
+        "memory_limit": 16868720640,
+        "memory_usage_no_cache": 1384448
+      },
+      {
+        "engine": "docker",
+        "engine_url": null,
+        "name": "gl-health",
+        "id": "786df3d838fcfd0ca61cb4225b514be89a49b50b383e2768993813c2a23d71c8",
+        "image": [
+          "busybox:latest"
+        ],
+        "status": "healthy",
+        "created": "2026-12-10T00:44:43.780008011Z",
+        "command": "sleep 100000",
+        "io_rx": null,
+        "io_wx": null,
+        "cpu_percent": 1.914746476190476,
+        "memory_percent": 0.006070407008649116,
+        "network_rx": 0,
+        "network_tx": 0,
+        "ports": "",
+        "started_at": 1796863483,
+        "cpu_limit": 4.0,
+        "memory_usage": 1024000,
+        "memory_inactive_file": 0,
+        "memory_limit": 16868720640,
+        "memory_usage_no_cache": 1024000
+      },
+      {
+        "engine": "docker",
+        "engine_url": null,
+        "name": "gl-idle",
+        "id": "76e8db7c37a1e720fd6ca60a809c806c9daf979f9c862975b29b346cd79b94cd",
+        "image": [
+          "busybox:latest"
+        ],
+        "status": "running",
+        "created": "2026-12-10T00:44:43.634879945Z",
+        "command": "sleep 100000",
+        "io_rx": null,
+        "io_wx": null,
+        "cpu_percent": 0.0,
+        "memory_percent": 0.0057790274722339585,
+        "network_rx": 0,
+        "network_tx": 0,
+        "ports": "",
+        "started_at": 1796863483,
+        "cpu_limit": 4.0,
+        "memory_usage": 974848,
+        "memory_inactive_file": 0,
+        "memory_limit": 16868720640,
+        "memory_usage_no_cache": 974848
+      }
+    ],
+    "time_since_update": 3.2806644450000135,
+    "disable_stats": [],
+    "max_name_size": 20,
+    "_levels": {},
+    "_key": "name"
+  },
+  "core": {
+    "phys": 4,
+    "log": 4,
+    "time_since_update": 3.192591488000005,
+    "_levels": {}
+  },
+  "cpu": {
+    "user": 35.4,
+    "system": 0.7,
+    "idle": 62.4,
+    "nice": 0.0,
+    "iowait": 0.0,
+    "irq": 0.0,
+    "steal": 0.0,
+    "guest": 0.0,
+    "total": 37.6,
+    "ctx_switches": 3023.339752855882,
+    "interrupts": 1943.5320778878258,
+    "soft_interrupts": 385.9064633200381,
+    "syscalls": 0.0,
+    "cpucore": 4,
+    "time_since_update": 3.2857703110000216,
+    "_levels": {
+      "total": {
+        "level": "ok",
+        "prominent": true
+      },
+      "system": {
+        "level": "ok",
+        "prominent": false
+      },
+      "user": {
+        "level": "ok",
+        "prominent": false
+      },
+      "iowait": {
+        "level": "ok",
+        "prominent": false
+      },
+      "steal": {
+        "level": "ok",
+        "prominent": false
+      },
+      "ctx_switches": {
+        "level": "ok",
+        "prominent": false
+      }
+    }
+  },
+  "diskio": {
+    "data": [
+      {
+        "disk_name": "loop0",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop1",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop2",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop3",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop4",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop5",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop6",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "loop7",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vda",
+        "read_count": 0.0,
+        "write_count": 5.788176686574396,
+        "read_bytes": 0.0,
+        "write_bytes": 37434.27111822431,
+        "read_count_cumul": 6681,
+        "write_count_cumul": 6807,
+        "read_bytes_cumul": 388039680,
+        "write_bytes_cumul": 331571200,
+        "read_time": 0.0,
+        "write_time": 1.2185635129630308,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vdb",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 9,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 10240,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vdc",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 4007,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 123859968,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vdd",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 1046,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 21115904,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vde",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 20,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 612352,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "vdf",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 26,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 776192,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      },
+      {
+        "disk_name": "zram0",
+        "read_count": 0.0,
+        "write_count": 0.0,
+        "read_bytes": 0.0,
+        "write_bytes": 0.0,
+        "read_count_cumul": 0,
+        "write_count_cumul": 0,
+        "read_bytes_cumul": 0,
+        "write_bytes_cumul": 0,
+        "read_time": 0.0,
+        "write_time": 0.0,
+        "hidden": false,
+        "read_latency": 0,
+        "write_latency": 0
+      }
+    ],
+    "time_since_update": 3.2825535619999755,
+    "_levels": {},
+    "_key": "disk_name"
+  },
+  "folders": {
+    "data": [],
+    "time_since_update": 3.2611569870000494,
+    "_levels": {},
+    "_key": "path"
+  },
+  "fs": {
+    "data": [
+      {
+        "mnt_point": "/",
+        "device_name": "/dev/vda",
+        "fs_type": "ext4",
+        "options": "rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534",
+        "size": 270553174016,
+        "used": 9655181312,
+        "free": 64155340800,
+        "percent": 13.1
+      },
+      {
+        "mnt_point": "/opt/rclone",
+        "device_name": "/dev/vdb",
+        "fs_type": "squashfs",
+        "options": "ro,relatime,errors=continue",
+        "size": 10223616,
+        "used": 10223616,
+        "free": 0,
+        "percent": 100.0
+      },
+      {
+        "mnt_point": "/opt/claude-code",
+        "device_name": "/dev/vdc",
+        "fs_type": "ext4",
+        "options": "ro,nosuid,nodev,relatime,nodelalloc,norecovery,resv_strict",
+        "size": 331235328,
+        "used": 300208128,
+        "free": 24383488,
+        "percent": 92.5
+      },
+      {
+        "mnt_point": "/opt/env-runner",
+        "device_name": "/dev/vdd",
+        "fs_type": "ext4",
+        "options": "ro,nosuid,nodev,relatime,nodelalloc,norecovery,resv_strict",
+        "size": 51261440,
+        "used": 33792000,
+        "free": 16424960,
+        "percent": 67.3
+      },
+      {
+        "mnt_point": "/mnt/skills/public",
+        "device_name": "/dev/vde",
+        "fs_type": "squashfs",
+        "options": "ro,relatime,errors=continue",
+        "size": 917504,
+        "used": 917504,
+        "free": 0,
+        "percent": 100.0
+      },
+      {
+        "mnt_point": "/mnt/skills/examples",
+        "device_name": "/dev/vdf",
+        "fs_type": "squashfs",
+        "options": "ro,relatime,errors=continue",
+        "size": 9043968,
+        "used": 9043968,
+        "free": 0,
+        "percent": 100.0
+      },
+      {
+        "mnt_point": "/var/lib/docker",
+        "device_name": "/dev/vda",
+        "fs_type": "ext4",
+        "options": "rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534",
+        "size": 270553174016,
+        "used": 9655181312,
+        "free": 64155340800,
+        "percent": 13.1
+      }
+    ],
+    "time_since_update": 3.1914793020000047,
+    "free_space": false,
+    "_levels": {
+      "/": {
+        "percent": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "/var/lib/docker": {
+        "percent": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "_key": "mnt_point"
+  },
+  "gpu": {
+    "data": [],
+    "time_since_update": 3.2831127799999535,
+    "_levels": {},
+    "_key": "gpu_id"
+  },
+  "ip": {
+    "address": "192.0.2.2",
+    "mask": "255.255.255.0",
+    "mask_cidr": 24,
+    "time_since_update": 3.1834041260000276,
+    "_levels": {}
+  },
+  "load": {
+    "min1": 1.4541015625,
+    "min5": 0.771484375,
+    "min15": 0.31591796875,
+    "cpucore": 4,
+    "time_since_update": 3.2843289969999887,
+    "_levels": {
+      "min5": {
+        "level": "ok",
+        "prominent": false
+      },
+      "min15": {
+        "level": "ok",
+        "prominent": true
+      }
+    }
+  },
+  "mem": {
+    "total": 16868720640,
+    "available": 16249716736,
+    "percent": 3.7,
+    "used": 619003904,
+    "free": 15618482176,
+    "active": 269692928,
+    "inactive": 840794112,
+    "buffers": 25784320,
+    "cached": 853843968,
+    "shared": 16379904,
+    "slab": 69017600,
+    "time_since_update": 3.2848999699999695,
+    "_show_available": false,
+    "_levels": {
+      "percent": {
+        "level": "ok",
+        "prominent": true
+      }
+    }
+  },
+  "memswap": {
+    "total": 0,
+    "used": 0,
+    "free": 0,
+    "percent": 0.0,
+    "sin": 0.0,
+    "sout": 0.0,
+    "time_since_update": 3.2868111399999975,
+    "_levels": {
+      "percent": {
+        "level": "ok",
+        "prominent": true
+      }
+    }
+  },
+  "network": {
+    "data": [
+      {
+        "interface_name": "lo",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 4544139,
+        "bytes_sent_cumul": 4544139,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 0.0,
+        "is_up": true,
+        "hidden": false
+      },
+      {
+        "interface_name": "ifb0",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 0,
+        "bytes_sent_cumul": 0,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 0.0,
+        "is_up": false,
+        "hidden": false
+      },
+      {
+        "interface_name": "ifb1",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 0,
+        "bytes_sent_cumul": 0,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 0.0,
+        "is_up": false,
+        "hidden": false
+      },
+      {
+        "interface_name": "eth0",
+        "bytes_recv": 91.94137923970705,
+        "bytes_sent": 60.27944731609932,
+        "bytes_recv_cumul": 57446717,
+        "bytes_sent_cumul": 3383799,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 0.0,
+        "is_up": true,
+        "hidden": false
+      },
+      {
+        "interface_name": "docker0",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 252,
+        "bytes_sent_cumul": 0,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 1250000000.0,
+        "is_up": true,
+        "hidden": false
+      },
+      {
+        "interface_name": "veth8758b97",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 126,
+        "bytes_sent_cumul": 252,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 1250000000.0,
+        "is_up": true,
+        "hidden": false
+      },
+      {
+        "interface_name": "veth7446c59",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 126,
+        "bytes_sent_cumul": 210,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 1250000000.0,
+        "is_up": true,
+        "hidden": false
+      },
+      {
+        "interface_name": "veth6fa166d",
+        "bytes_recv": 0.0,
+        "bytes_sent": 0.0,
+        "bytes_recv_cumul": 126,
+        "bytes_sent_cumul": 168,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "bytes_speed_rate_per_sec": 1250000000.0,
+        "is_up": true,
+        "hidden": false
+      }
+    ],
+    "time_since_update": 3.2847016489999987,
+    "_levels": {
+      "lo": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "ifb0": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "ifb1": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "eth0": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "docker0": {
+        "bytes_recv": {
+          "level": "ok",
+          "prominent": false
+        },
+        "bytes_sent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "veth8758b97": {
+        "bytes_recv": {
+          "level": "ok",
+          "prominent": false
+        },
+        "bytes_sent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "veth7446c59": {
+        "bytes_recv": {
+          "level": "ok",
+          "prominent": false
+        },
+        "bytes_sent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "veth6fa166d": {
+        "bytes_recv": {
+          "level": "ok",
+          "prominent": false
+        },
+        "bytes_sent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "_key": "interface_name"
+  },
+  "now": {
+    "iso": "2026-12-10T00:48:50+00:00",
+    "custom": "2026-12-10 00:48:50 UTC",
+    "time_since_update": 3.283017165999979,
+    "_levels": {}
+  },
+  "percpu": {
+    "data": [
+      {
+        "cpu_number": 0,
+        "total": 41.0,
+        "user": 40.1,
+        "system": 0.6,
+        "idle": 59.0,
+        "nice": 0.0,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "softirq": 0.3,
+        "steal": 0.0,
+        "guest": 0.0,
+        "guest_nice": 0.0
+      },
+      {
+        "cpu_number": 1,
+        "total": 100.0,
+        "user": 99.7,
+        "system": 0.0,
+        "idle": 0.0,
+        "nice": 0.0,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "softirq": 0.0,
+        "steal": 0.3,
+        "guest": 0.0,
+        "guest_nice": 0.0
+      },
+      {
+        "cpu_number": 2,
+        "total": 7.8,
+        "user": 1.7,
+        "system": 0.6,
+        "idle": 92.2,
+        "nice": 0.0,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "softirq": 5.5,
+        "steal": 0.0,
+        "guest": 0.0,
+        "guest_nice": 0.0
+      },
+      {
+        "cpu_number": 3,
+        "total": 3.1,
+        "user": 1.5,
+        "system": 1.5,
+        "idle": 96.9,
+        "nice": 0.0,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "softirq": 0.0,
+        "steal": 0.0,
+        "guest": 0.0,
+        "guest_nice": 0.0
+      }
+    ],
+    "time_since_update": 3.282444360999989,
+    "max_cpu_display": 4,
+    "stat_fields": [
+      "user",
+      "system",
+      "iowait",
+      "idle",
+      "irq",
+      "nice",
+      "steal",
+      "guest"
+    ],
+    "thresholds": {
+      "system": {
+        "careful": 50.0,
+        "warning": 70.0,
+        "critical": 90.0
+      },
+      "user": {
+        "careful": 50.0,
+        "warning": 70.0,
+        "critical": 90.0
+      }
+    },
+    "_levels": {
+      "0": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "1": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "critical",
+          "prominent": false
+        }
+      },
+      "2": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "3": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "_key": "cpu_number"
+  },
+  "ports": {
+    "data": [],
+    "time_since_update": 3.2840475330000345,
+    "_levels": {},
+    "_key": "indice"
+  },
+  "processcount": {
+    "total": 92,
+    "running": 1,
+    "sleeping": 44,
+    "thread": 231,
+    "pid_max": 32768,
+    "time_since_update": 3.286185366999973,
+    "sort_key": "cpu_percent",
+    "auto_sort": true,
+    "_levels": {}
+  },
+  "psutilversion": {
+    "version": "7.2.2",
+    "time_since_update": 3.2842064540000138,
+    "_levels": {}
+  },
+  "quicklook": {
+    "cpu": 37.6,
+    "percpu": [
+      {
+        "cpu_number": 0,
+        "total": 41.0,
+        "level": "ok"
+      },
+      {
+        "cpu_number": 1,
+        "total": 100.0,
+        "level": "critical"
+      },
+      {
+        "cpu_number": 2,
+        "total": 7.8,
+        "level": "ok"
+      },
+      {
+        "cpu_number": 3,
+        "total": 3.1,
+        "level": "ok"
+      }
+    ],
+    "mem": 3.7,
+    "swap": 0.0,
+    "cpu_log_core": 4,
+    "load": 7.9,
+    "cpu_phys_core": 4,
+    "cpu_hz_current": 2300000000,
+    "cpu_name": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "stats_list": [
+      "cpu",
+      "mem",
+      "load"
+    ],
+    "bar_char": "|",
+    "max_cpu_display": 4,
+    "percpu_other": null,
+    "time_since_update": 3.2807689260000075,
+    "_levels": {
+      "cpu": {
+        "level": "ok",
+        "prominent": false
+      },
+      "mem": {
+        "level": "ok",
+        "prominent": false
+      },
+      "swap": {
+        "level": "ok",
+        "prominent": false
+      },
+      "load": {
+        "level": "ok",
+        "prominent": false
+      }
+    }
+  },
+  "raid": {
+    "data": [],
+    "time_since_update": 3.284293103999971,
+    "_levels": {},
+    "_key": "name"
+  },
+  "sensors": {
+    "data": [],
+    "time_since_update": 3.1970578670000123,
+    "_levels": {},
+    "_key": "label"
+  },
+  "smart": {
+    "data": [],
+    "time_since_update": 3.284211164999988,
+    "_levels": {},
+    "_key": "name"
+  },
+  "system": {
+    "os_name": "Linux",
+    "hostname": "vm",
+    "platform": "64bit",
+    "linux_distro": "Ubuntu 24.04",
+    "os_version": "6.18.44-fc-v1478",
+    "hr_name": "Ubuntu 24.04 64bit / Linux 6.18.44-fc-v1478",
+    "time_since_update": 3.1867211120000434,
+    "_levels": {}
+  },
+  "uptime": {
+    "seconds": 358,
+    "time_since_update": 3.287187859000028,
+    "_levels": {}
+  },
+  "version": {
+    "version": "5.0.0",
+    "time_since_update": 3.2842154829999686,
+    "_levels": {}
+  },
+  "wifi": {
+    "data": [],
+    "time_since_update": 3.2851979969999547,
+    "_levels": {},
+    "_key": "ssid"
+  }
+}
