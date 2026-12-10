@@ -111,9 +111,11 @@ async def test_compressed_body_is_refused_unread(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("auth", [{}, {"username": "glances", "password": "secret"}])
+@pytest.mark.parametrize(
+    ("username", "password"), [(None, None), ("glances", "secret")]
+)
 async def test_redirect_is_not_followed_or_read(
-    httpx_mock: HTTPXMock, auth: dict[str, str]
+    httpx_mock: HTTPXMock, username: str | None, password: str | None
 ) -> None:
     """Test that a redirect is neither read nor followed, even by a client that follows them."""
     sent: list[int] = []
@@ -124,13 +126,43 @@ async def test_redirect_is_not_followed_or_read(
     )
 
     client = Glances(
-        version=4, httpx_client=httpx.AsyncClient(follow_redirects=True), **auth
+        version=4,
+        username=username,
+        password=password,
+        httpx_client=httpx.AsyncClient(follow_redirects=True),
     )
     with pytest.raises(GlancesApiNoDataAvailable):
         await client.get_data("all")
 
     assert sent == []
     assert len(httpx_mock.get_requests()) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("size", "error"),
+    [(MAX_RESPONSE_SIZE, None), (MAX_RESPONSE_SIZE + 1, GlancesApiConnectionError)],
+)
+async def test_buffered_body_is_capped(size: int, error: type[Exception] | None) -> None:
+    """Test that a body a transport has already read is used, and capped."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        response = httpx.Response(200, content=padded(size))
+        # Leave no Content-Length, so that the read body itself is checked
+        del response.headers["Content-Length"]
+        return response
+
+    client = Glances(
+        version=4,
+        httpx_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    if error is None:
+        await client.get_data("all")
+        assert client.data == MEM
+    else:
+        with pytest.raises(error):
+            await client.get_data("all")
+        assert client.data == {}
 
 
 @pytest.mark.asyncio
