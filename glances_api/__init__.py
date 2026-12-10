@@ -14,28 +14,22 @@ from . import exceptions
 
 _LOGGER = logging.getLogger(__name__)
 
-# Largest response body read from Glances, in bytes: room for the "all" answer
-# of a host with thousands of processes. Parsing JSON can take about 25 times
-# the size of the body in memory, so keep this to a few MB.
+# Largest response body accepted, in bytes
 MAX_RESPONSE_SIZE = 4 * 1024 * 1024
 
 
 async def _read_body(response: httpx.Response, url: str) -> bytes:
-    """Return the body of a response, refusing one over MAX_RESPONSE_SIZE.
-
-    The body is read as sent: httpx inflates compressed bodies with no size
-    limit, so a compressed one is refused rather than decoded.
-    """
+    """Read the body of a response, up to MAX_RESPONSE_SIZE bytes."""
     encoding = response.headers.get("Content-Encoding", "")
     if any(
         coding.strip().lower() not in ("", "identity")
         for coding in encoding.split(",")
     ):
         raise exceptions.GlancesApiConnectionError(
-            f"Unsupported Content-Encoding '{encoding}' in the answer of {url}"
+            f"Unsupported encoding '{encoding}' from {url}"
         )
 
-    too_large = f"The answer of {url} is larger than {MAX_RESPONSE_SIZE} bytes"
+    too_large = f"Response from {url} is too large"
     try:
         declared_size = int(response.headers.get("Content-Length", "0"))
     except ValueError:
@@ -43,8 +37,7 @@ async def _read_body(response: httpx.Response, url: str) -> bytes:
     if declared_size > MAX_RESPONSE_SIZE:
         raise exceptions.GlancesApiConnectionError(too_large)
 
-    # A transport, such as httpx.MockTransport, may return a body it has
-    # already read, which can not be streamed again
+    # Body already read, e.g. by httpx.MockTransport
     if response.is_stream_consumed:
         if len(response.content) > MAX_RESPONSE_SIZE:
             raise exceptions.GlancesApiConnectionError(too_large)
@@ -59,7 +52,7 @@ async def _read_body(response: httpx.Response, url: str) -> bytes:
 
 
 def _round_rate(rate: float | None) -> int | None:
-    """Round a rate per second, which Glances v5 sets to None on its first sample."""
+    """Round a rate, which may be None."""
     return None if rate is None else round(rate)
 
 
@@ -103,13 +96,12 @@ class Glances:
             if self.httpx_client
             else httpx.AsyncClient(verify=self.verify_ssl)
         )
-        # Ask for an uncompressed body, so that _read_body can cap its size
+        # httpx decompresses without a size limit
         headers = {"Accept-Encoding": "identity"}
 
         try:
             async with httpx_client as client:
-                # httpx reads the body of a redirect in full before following
-                # it, so redirects are not followed
+                # httpx reads redirect bodies without a size limit
                 if self.password is None:
                     stream = client.stream(
                         "GET", url, headers=headers, follow_redirects=False
@@ -161,11 +153,7 @@ class Glances:
 
     @staticmethod
     def _unwrap_collections(data: dict[str, Any]) -> dict[str, Any]:
-        """Return the list plugins of the Glances v5 API as Glances v4 does.
-
-        Glances v5 wraps each list plugin (fs, sensors, network, ...) in
-        {"data": [...], "_key": ..., "_levels": ..., "time_since_update": ...}.
-        """
+        """Unwrap the list plugins of Glances v5 ({"data": [...], ...})."""
         return {
             plugin: value["data"]
             if isinstance(value, dict) and isinstance(value.get("data"), list)
@@ -269,11 +257,10 @@ class Glances:
                     tx = network.get("bytes_sent_rate_per_sec")
                     speed = network["speed"]
                 else:
-                    # Glances v5 replaces the counters with their rate per second
+                    # Glances v5 sends rates per second
                     rx = _round_rate(network.get("bytes_recv"))
                     tx = _round_rate(network.get("bytes_sent"))
-                    # Link speed in bytes/s (Mbit/s * 10**6 / 8), converted to
-                    # the unit of Glances v4 "speed" (Mbit/s * 1024**2)
+                    # bytes/s to the Glances v4 unit (Mbit/s * 1024**2)
                     speed_bytes = network.get("bytes_speed_rate_per_sec") or 0
                     speed = speed_bytes * 8 / 10**6 * 1024**2
                 sensor_data["network"][network["interface_name"]] = {
@@ -340,7 +327,7 @@ class Glances:
             
         if data := self.data.get("raid"):
             if self.version >= 5:
-                # Glances v5 provides a list of arrays, Glances v4 a dict by name
+                # Glances v5 sends a list, Glances v4 a dict by name
                 data = {
                     array["name"]: {k: v for k, v in array.items() if k != "name"}
                     for array in data
@@ -348,7 +335,7 @@ class Glances:
             sensor_data["raid"] = data
         if data := self.data.get("uptime"):
             if self.version >= 5:
-                # Glances v5 provides seconds, Glances v4 the str() of a timedelta
+                # Glances v5 sends seconds, Glances v4 a string
                 if (seconds := data.get("seconds")) is not None:
                     sensor_data["uptime"] = str(timedelta(seconds=int(seconds)))
             else:
@@ -367,11 +354,10 @@ class Glances:
             for disk in data:
                 read = write = None
                 if self.version >= 5:
-                    # Glances v5 replaces the counters with their rate per second
+                    # Glances v5 sends rates per second
                     read = _round_rate(disk.get("read_bytes"))
                     write = _round_rate(disk.get("write_bytes"))
-                # Glances v4 omits "time_since_update" on the first sample after
-                # the server starts, as there is no previous sample to compare to
+                # Glances v4 omits "time_since_update" on the first sample
                 elif time_since_update := disk.get("time_since_update"):
                     read = round(disk["read_bytes"] / time_since_update)
                     write = round(disk["write_bytes"] / time_since_update)

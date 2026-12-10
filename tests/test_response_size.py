@@ -1,4 +1,4 @@
-"""Test the limit on the size of the answers of the Glances API."""
+"""Test the size limit on responses."""
 
 import gzip
 import json
@@ -20,7 +20,7 @@ MEM = {"mem": {"percent": 42.0}}
 
 
 def chunks(body: bytes, sent: list[int]) -> Iterator[bytes]:
-    """Yield the body in chunks, recording the size of each chunk read."""
+    """Yield the body in chunks and record their sizes."""
     for start in range(0, len(body), CHUNK_SIZE):
         chunk = body[start : start + CHUNK_SIZE]
         sent.append(len(chunk))
@@ -28,14 +28,14 @@ def chunks(body: bytes, sent: list[int]) -> Iterator[bytes]:
 
 
 def padded(size: int) -> bytes:
-    """Return a JSON answer of exactly size bytes."""
+    """Return a JSON body of exactly size bytes."""
     body = json.dumps(MEM).encode()
     return body + b" " * (size - len(body))
 
 
 @pytest.mark.asyncio
 async def test_body_at_limit_is_parsed_once(httpx_mock: HTTPXMock) -> None:
-    """Test that an answer of MAX_RESPONSE_SIZE bytes is read and parsed once."""
+    """Test a body at the limit."""
     httpx_mock.add_response(
         headers={"Content-Length": str(MAX_RESPONSE_SIZE)},
         stream=IteratorStream(chunks(padded(MAX_RESPONSE_SIZE), [])),
@@ -55,7 +55,7 @@ async def test_body_at_limit_is_parsed_once(httpx_mock: HTTPXMock) -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("extra", [1, 10 * CHUNK_SIZE])
 async def test_body_over_limit_is_refused(httpx_mock: HTTPXMock, extra: int) -> None:
-    """Test that an answer over MAX_RESPONSE_SIZE bytes is not read to its end."""
+    """Test a body over the limit."""
     sent: list[int] = []
     httpx_mock.add_response(
         stream=IteratorStream(chunks(padded(MAX_RESPONSE_SIZE + extra), sent))
@@ -73,7 +73,7 @@ async def test_body_over_limit_is_refused(httpx_mock: HTTPXMock, extra: int) -> 
 async def test_declared_size_over_limit_is_refused_unread(
     httpx_mock: HTTPXMock,
 ) -> None:
-    """Test that an answer declaring more than MAX_RESPONSE_SIZE is not read."""
+    """Test a Content-Length over the limit."""
     sent: list[int] = []
     httpx_mock.add_response(
         headers={"Content-Length": str(MAX_RESPONSE_SIZE + 1)},
@@ -93,7 +93,7 @@ async def test_declared_size_over_limit_is_refused_unread(
 async def test_compressed_body_is_refused_unread(
     httpx_mock: HTTPXMock, encoding: str
 ) -> None:
-    """Test that a compressed answer is not inflated, as its size has no limit."""
+    """Test a compressed body."""
     sent: list[int] = []
     httpx_mock.add_response(
         headers={"Content-Encoding": encoding},
@@ -117,7 +117,7 @@ async def test_compressed_body_is_refused_unread(
 async def test_redirect_is_not_followed_or_read(
     httpx_mock: HTTPXMock, username: str | None, password: str | None
 ) -> None:
-    """Test that a redirect is neither read nor followed, even by a client that follows them."""
+    """Test that redirects are not followed."""
     sent: list[int] = []
     httpx_mock.add_response(
         status_code=302,
@@ -144,11 +144,10 @@ async def test_redirect_is_not_followed_or_read(
     [(MAX_RESPONSE_SIZE, None), (MAX_RESPONSE_SIZE + 1, GlancesApiConnectionError)],
 )
 async def test_buffered_body_is_capped(size: int, error: type[Exception] | None) -> None:
-    """Test that a body a transport has already read is used, and capped."""
+    """Test a body already read by the transport."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         response = httpx.Response(200, content=padded(size))
-        # Leave no Content-Length, so that the read body itself is checked
         del response.headers["Content-Length"]
         return response
 
@@ -169,7 +168,7 @@ async def test_buffered_body_is_capped(size: int, error: type[Exception] | None)
 async def test_invalid_declared_size_falls_back_to_reading(
     httpx_mock: HTTPXMock,
 ) -> None:
-    """Test that an invalid Content-Length still gets the answer read, capped."""
+    """Test an invalid Content-Length."""
     httpx_mock.add_response(
         headers={"Content-Length": "invalid"},
         stream=IteratorStream(chunks(padded(1024), [])),
