@@ -14,6 +14,49 @@ from . import exceptions
 
 _LOGGER = logging.getLogger(__name__)
 
+# Largest response body read from Glances, in bytes: room for the "all" answer
+# of a host with thousands of processes. Parsing JSON can take about 25 times
+# the size of the body in memory, so keep this to a few MB.
+MAX_RESPONSE_SIZE = 4 * 1024 * 1024
+
+
+async def _read_body(response: httpx.Response, url: str) -> bytes:
+    """Return the body of a response, refusing one over MAX_RESPONSE_SIZE.
+
+    The body is read as sent: httpx inflates compressed bodies with no size
+    limit, so a compressed one is refused rather than decoded.
+    """
+    encoding = response.headers.get("Content-Encoding", "")
+    if any(
+        coding.strip().lower() not in ("", "identity")
+        for coding in encoding.split(",")
+    ):
+        raise exceptions.GlancesApiConnectionError(
+            f"Unsupported Content-Encoding '{encoding}' in the answer of {url}"
+        )
+
+    too_large = f"The answer of {url} is larger than {MAX_RESPONSE_SIZE} bytes"
+    try:
+        declared_size = int(response.headers.get("Content-Length", "0"))
+    except ValueError:
+        declared_size = 0
+    if declared_size > MAX_RESPONSE_SIZE:
+        raise exceptions.GlancesApiConnectionError(too_large)
+
+    # A transport, such as httpx.MockTransport, may return a body it has
+    # already read, which can not be streamed again
+    if response.is_stream_consumed:
+        if len(response.content) > MAX_RESPONSE_SIZE:
+            raise exceptions.GlancesApiConnectionError(too_large)
+        return response.content
+
+    body = bytearray()
+    async for chunk in response.aiter_raw():
+        if len(body) + len(chunk) > MAX_RESPONSE_SIZE:
+            raise exceptions.GlancesApiConnectionError(too_large)
+        body += chunk
+    return bytes(body)
+
 
 def _round_rate(rate: float | None) -> int | None:
     """Round a rate per second, which Glances v5 sets to None on its first sample."""
@@ -60,17 +103,33 @@ class Glances:
             if self.httpx_client
             else httpx.AsyncClient(verify=self.verify_ssl)
         )
+        # Ask for an uncompressed body, so that _read_body can cap its size
+        headers = {"Accept-Encoding": "identity"}
 
         try:
             async with httpx_client as client:
+                # httpx reads the body of a redirect in full before following
+                # it, so redirects are not followed
                 if self.password is None:
-                    response = await client.get(url)
+                    stream = client.stream(
+                        "GET", url, headers=headers, follow_redirects=False
+                    )
                 elif self.username is not None:
-                    response = await client.get(
-                        url, auth=(self.username, self.password)
+                    stream = client.stream(
+                        "GET",
+                        url,
+                        headers=headers,
+                        auth=(self.username, self.password),
+                        follow_redirects=False,
                     )
                 else:
                     raise ValueError("username and password must be provided.")
+                async with stream as response:
+                    content = (
+                        await _read_body(response, url)
+                        if response.status_code == httpx.codes.OK
+                        else b""
+                    )
         except (httpx.ConnectError, httpx.TimeoutException) as err:
             raise exceptions.GlancesApiConnectionError(
                 f"Connection to {url} failed"
@@ -86,13 +145,14 @@ class Glances:
                 f"endpoint: '{endpoint}' is not valid"
             )
         try:
-            _LOGGER.debug(response.json())
+            data = json.loads(content)
+            _LOGGER.debug(data)
             if endpoint == "all":
-                self.data = response.json()
+                self.data = data
                 if self.version >= 5:
                     self.data = self._unwrap_collections(self.data)
             elif endpoint == "pluginslist":
-                self.plugins = response.json()
+                self.plugins = data
         except TypeError as err:
             _LOGGER.error("Can not load data from Glances")
             raise exceptions.GlancesApiConnectionError(
