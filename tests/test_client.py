@@ -96,3 +96,18 @@ async def test_network_v3_without_counters(httpx_mock: HTTPXMock) -> None:
     assert result["network"] == {
         "lo": {"is_up": True, "rx": None, "tx": None, "speed": 0.0}
     }
+
+
+@pytest.mark.asyncio
+async def test_amps_result_without_count(httpx_mock: HTTPXMock) -> None:
+    """Test an AMP result that does not start with a count."""
+    httpx_mock.add_response(
+        json={"amps": [{"name": "Default", "result": "CPU: 0.0% | MEM: 0.0%"}]}
+    )
+
+    client = Glances(version=4)
+    result = await client.get_ha_sensor_data()
+
+    assert result["amps"] == {
+        "Default": {"result": "CPU: 0.0% | MEM: 0.0%", "resultcount": 0}
+    }
