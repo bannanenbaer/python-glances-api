@@ -262,10 +262,11 @@ class Glances:
             sensor_data["amps"] = {}
             for amps in data:
                 if amps["result"] is None:
-                    rescount = 0
+                    rescount: int | str = 0
                     restext = "None"
                 else:
-                    rescount = re.findall(r"^\d+",amps["result"])[0]
+                    match = re.match(r"\d+", amps["result"])
+                    rescount = match.group() if match else 0
                     restext = amps["result"]
                 sensor_data["amps"][amps["name"]] = {
                     "result":restext,
