@@ -13,28 +13,22 @@ from . import exceptions
 
 _LOGGER = logging.getLogger(__name__)
 
-# Largest response body read from Glances, in bytes: room for the "all" answer
-# of a host with thousands of processes. Parsing JSON can take about 25 times
-# the size of the body in memory, so keep this to a few MB.
+# Largest response body accepted, in bytes
 MAX_RESPONSE_SIZE = 4 * 1024 * 1024
 
 
 async def _read_body(response: httpx.Response, url: str) -> bytes:
-    """Return the body of a response, refusing one over MAX_RESPONSE_SIZE.
-
-    The body is read as sent: httpx inflates compressed bodies with no size
-    limit, so a compressed one is refused rather than decoded.
-    """
+    """Read the body of a response, up to MAX_RESPONSE_SIZE bytes."""
     encoding = response.headers.get("Content-Encoding", "")
     if any(
         coding.strip().lower() not in ("", "identity")
         for coding in encoding.split(",")
     ):
         raise exceptions.GlancesApiConnectionError(
-            f"Unsupported Content-Encoding '{encoding}' in the answer of {url}"
+            f"Unsupported encoding '{encoding}' from {url}"
         )
 
-    too_large = f"The answer of {url} is larger than {MAX_RESPONSE_SIZE} bytes"
+    too_large = f"Response from {url} is too large"
     try:
         declared_size = int(response.headers.get("Content-Length", "0"))
     except ValueError:
@@ -42,8 +36,7 @@ async def _read_body(response: httpx.Response, url: str) -> bytes:
     if declared_size > MAX_RESPONSE_SIZE:
         raise exceptions.GlancesApiConnectionError(too_large)
 
-    # A transport, such as httpx.MockTransport, may return a body it has
-    # already read, which can not be streamed again
+    # Body already read, e.g. by httpx.MockTransport
     if response.is_stream_consumed:
         if len(response.content) > MAX_RESPONSE_SIZE:
             raise exceptions.GlancesApiConnectionError(too_large)
@@ -97,13 +90,12 @@ class Glances:
             if self.httpx_client
             else httpx.AsyncClient(verify=self.verify_ssl)
         )
-        # Ask for an uncompressed body, so that _read_body can cap its size
+        # httpx decompresses without a size limit
         headers = {"Accept-Encoding": "identity"}
 
         try:
             async with httpx_client as client:
-                # httpx reads the body of a redirect in full before following
-                # it, so redirects are not followed
+                # httpx reads redirect bodies without a size limit
                 if self.password is None:
                     stream = client.stream(
                         "GET", url, headers=headers, follow_redirects=False
